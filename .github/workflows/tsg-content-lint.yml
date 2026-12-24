@@ -57,10 +57,12 @@ jobs:
           max_turns: 90
 
       - name: Parse review results
+        env:
+          REVIEW_FILE: ${{ steps.review.outputs.execution_file }}
         if: steps.changes.outputs.has_changes == 'true'
         id: parse
         run: |
-          if [ -f "${{ steps.review.outputs.execution_file }}" ]; then
+          if [ -f "$REVIEW_FILE" ]; then
             # Extract the last assistant message
             REVIEW=$(jq -r '[.[] | select(.type == "assistant")] | last | .message.content[] | select(.type == "text") | .text' "${{ steps.review.outputs.execution_file }}" 2>/dev/null || echo "Failed to parse review")
 
